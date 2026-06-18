@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>伟大航路性格测试</title>
+  <meta name="description" content="一款海贼王经典剧情主题的性格测试分析网站，完成 40 道场景题后获得角色匹配、船员定位与能力分析。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <div class="ambient ambient-a"></div>
+    <div class="ambient ambient-b"></div>
+
+    <section id="start-screen" class="screen start-screen is-active" aria-labelledby="site-title">
+      <nav class="brand-nav" aria-label="站点信息">
+        <div class="brand-lockup">
+          <img class="site-logo site-logo-nav" src="assets/logo/zxh-badge-transparent.png" alt="ZXH 航海徽章">
+          <strong>Grand Line Test</strong>
+        </div>
+        <span>40 题 · 6 维度 · 多阵营人格</span>
+      </nav>
+
+      <div class="start-content">
+        <p class="eyebrow">One Piece Inspired Personality Report</p>
+        <h1 id="site-title">伟大航路性格测试</h1>
+        <p class="lead">进入 40 个经典剧情与价值冲突：伙伴、野心、秩序、复仇、牺牲、家族与正义。你的选择会生成船员定位、角色相似度、能力雷达与性格建议。</p>
+
+        <div class="hero-stats" aria-label="测试特点">
+          <div>
+            <strong>40</strong>
+            <span>剧情式题目</span>
+          </div>
+          <div>
+            <strong>6</strong>
+            <span>核心性格维度</span>
+          </div>
+          <div>
+            <strong>31</strong>
+            <span>跨阵营结果</span>
+          </div>
+        </div>
+
+        <div class="start-actions">
+          <button class="primary-button" id="start-button" type="button">开始测试</button>
+          <button class="ghost-button" id="sample-result-button" type="button">预览结果</button>
+        </div>
+
+        <div class="trait-preview" aria-label="性格维度">
+          <span>自由</span>
+          <span>胆识</span>
+          <span>羁绊</span>
+          <span>谋略</span>
+          <span>野心</span>
+          <span>温柔</span>
+        </div>
+      </div>
+
+      <aside class="hero-art" aria-label="航海档案">
+        <div class="logo-showcase" aria-label="ZXH 航海徽章">
+          <img class="site-logo site-logo-hero" src="assets/logo/zxh-badge-transparent.png" alt="ZXH 航海徽章">
+        </div>
+        <div class="wanted-card">
+          <span>Wanted</span>
+          <strong>40</strong>
+          <small>questions for your world profile</small>
+        </div>
+        <div class="route-card">
+          <div class="compass" aria-hidden="true">
+            <i></i>
+          </div>
+          <p>你的答案会决定航线：冲动冒险、冷静布局、守护伙伴，或是追逐顶点。</p>
+        </div>
+      </aside>
+
+      <div class="ocean-scene" aria-hidden="true">
+        <div class="sky-glow"></div>
+        <div class="ship-float"></div>
+      </div>
+    </section>
+
+    <section id="quiz-screen" class="screen quiz-screen" aria-live="polite">
+      <header class="quiz-header">
+        <button class="icon-button" id="back-to-start" type="button" aria-label="返回首页">×</button>
+        <div>
+          <p class="eyebrow" id="question-category">性格</p>
+          <h2 id="question-count">1 / 30</h2>
+        </div>
+        <div class="score-chip" aria-label="已完成题数">
+          <span>⚓</span>
+          <strong id="answered-count">0</strong>
+          <span>/ 30</span>
+        </div>
+      </header>
+
+      <div class="progress-track" aria-hidden="true">
+        <div id="progress-bar" class="progress-bar"></div>
+      </div>
+
+      <article class="question-panel">
+        <p class="question-kicker" id="question-kicker">航海日志 01</p>
+        <h3 id="question-title"></h3>
+        <div class="options-grid" id="options-grid"></div>
+      </article>
+
+      <footer class="quiz-footer">
+        <button class="ghost-button" id="prev-button" type="button">上一题</button>
+        <button class="primary-button" id="next-button" type="button">下一题</button>
+      </footer>
+    </section>
+
+    <section id="result-screen" class="screen result-screen" aria-labelledby="result-title">
+      <header class="result-header">
+        <button class="icon-button" id="close-result" type="button" aria-label="返回首页">×</button>
+        <div>
+          <p class="eyebrow">Your Crew Profile</p>
+          <h2 id="result-title">你的航海人格报告</h2>
+        </div>
+        <img class="site-logo site-logo-result" src="assets/logo/zxh-badge-transparent.png" alt="ZXH 航海徽章">
+      </header>
+
+      <div class="result-layout">
+        <article class="bounty-poster">
+          <p>Wanted</p>
+          <img class="poster-avatar" id="result-photo" src="assets/portraits/luffy.png" alt="性格人物照片">
+          <h3 id="result-name"></h3>
+          <strong id="result-role"></strong>
+          <small id="result-score"></small>
+          <div class="poster-insights">
+            <div>
+              <span>角色解读</span>
+              <p id="poster-interpretation"></p>
+            </div>
+            <div>
+              <span>核心驱动力</span>
+              <p id="poster-drive"></p>
+            </div>
+            <div>
+              <span>角色背景</span>
+              <p id="poster-background"></p>
+            </div>
+            <div>
+              <span>阴影面</span>
+              <p id="poster-shadow"></p>
+            </div>
+          </div>
+        </article>
+
+        <article class="analysis-panel">
+          <span class="report-label">人格分析</span>
+          <h3 id="result-headline"></h3>
+          <p id="result-description"></p>
+          <div class="tags" id="result-tags"></div>
+
+          <div class="insight-grid">
+            <div>
+              <span>主导维度</span>
+              <strong id="strongest-traits"></strong>
+            </div>
+            <div>
+              <span>船员定位</span>
+              <strong id="crew-position"></strong>
+            </div>
+          </div>
+
+          <div class="chart-wrap">
+            <canvas id="radar-chart" width="360" height="360" aria-label="性格维度雷达图"></canvas>
+          </div>
+
+          <div class="trait-breakdown" id="trait-breakdown" aria-label="性格维度解释"></div>
+
+          <div class="advice-grid">
+            <div>
+              <span>显性优势</span>
+              <p id="result-strength"></p>
+            </div>
+            <div>
+              <span>阴影提醒</span>
+              <p id="result-risk"></p>
+            </div>
+            <div>
+              <span>关系模式</span>
+              <p id="relation-mode"></p>
+            </div>
+            <div>
+              <span>压力反应</span>
+              <p id="pressure-mode"></p>
+            </div>
+            <div class="wide-card">
+              <span>成长建议</span>
+              <p id="growth-direction"></p>
+            </div>
+          </div>
+
+          <section class="deep-report" aria-label="心理分析报告">
+            <h4>心理分析报告</h4>
+            <div class="deep-grid" id="psychology-grid"></div>
+          </section>
+
+          <p class="disclaimer">说明：本测试参考 Big Five/OCEAN 与 HEXACO 的连续维度思路，但属于海贼王主题的娱乐向人格分析，不等同于心理诊断。结果更适合用于自我观察、朋友分享和角色讨论。</p>
+        </article>
+      </div>
+
+      <footer class="result-actions">
+        <button class="ghost-button" id="retake-button" type="button">重新测试</button>
+        <button class="primary-button" id="share-link-button" type="button">复制链接</button>
+        <button class="ghost-button" id="save-screenshot-button" type="button">保存截图</button>
+      </footer>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="scene-questions.js"></script>
+  <script src="expanded-questions.js"></script>
+  <script src="expanded-profiles.js"></script>
+  <script src="profile-depth.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

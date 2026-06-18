@@ -934,14 +934,21 @@ async function saveResultScreenshot() {
 async function createResultImage() {
   const { profile, scores, match } = state.currentResult;
   const width = 1080;
-  const height = 1680;
+  const height = 1920;
   const canvas = document.createElement("canvas");
   const context = canvas.getContext("2d");
   canvas.width = width;
   canvas.height = height;
 
+  if (document.fonts?.ready) {
+    await document.fonts.ready;
+  }
+
   const heroBackground = await loadImage("assets/backgrounds/grand-line-hero.png");
   const brandLogo = await loadImage("assets/logo/zxh-badge-transparent.png");
+  const shareUrl = `${window.location.origin}${window.location.pathname}`;
+  const qrDataUrl = createQrDataUrl(shareUrl);
+  const qrImage = qrDataUrl ? await loadImage(qrDataUrl) : null;
   if (heroBackground) {
     drawCoverImage(context, heroBackground, 0, 0, width, height);
   }
@@ -1002,21 +1009,17 @@ async function createResultImage() {
   context.font = "900 42px 'Noto Serif SC', serif";
   wrapTextLimit(context, profile.headline, 470, 408, 462, 54, 3);
 
-  context.fillStyle = "#4b321f";
-  context.font = "700 25px 'Noto Serif SC', serif";
-  wrapTextLimit(context, profile.description, 470, 580, 462, 38, 3);
-
   const psychology = profile.psychology || {};
-  drawReportCard(context, 104, 760, 420, 250, "角色解读", buildPosterInterpretation(profile), "#8a241f");
-  drawReportCard(context, 556, 760, 420, 250, "核心驱动力", psychology.drive || profile.headline, "#0f405f");
-  drawReportCard(context, 104, 1042, 420, 220, "角色背景", buildPosterBackground(profile), "#6a4b1f");
-  drawReportCard(context, 556, 1042, 420, 220, "阴影面", profile.shadow || profile.risk, "#79341f");
+  drawReportCard(context, 104, 700, 420, 260, "角色解读", buildPosterInterpretation(profile), "#8a241f");
+  drawReportCard(context, 556, 700, 420, 260, "核心驱动力", psychology.drive || profile.headline, "#0f405f");
+  drawReportCard(context, 104, 990, 420, 260, "关系模式", psychology.relation || buildRelationMode(scores), "#6a4b1f");
+  drawReportCard(context, 556, 990, 420, 260, "阴影面", profile.shadow || profile.risk, "#79341f");
 
-  roundRect(context, 104, 1292, 872, 214, 26, "rgba(10, 35, 52, .92)");
+  roundRect(context, 104, 1280, 872, 300, 26, "rgba(10, 35, 52, .92)");
   context.fillStyle = "#ffe083";
   context.font = "900 32px 'Noto Serif SC', serif";
-  context.fillText("人格维度", 140, 1342);
-  let y = 1388;
+  context.fillText("人格维度", 140, 1330);
+  let y = 1380;
   traits.forEach((trait) => {
     const value = scores[trait.key];
     context.fillStyle = "#fff2cf";
@@ -1024,19 +1027,54 @@ async function createResultImage() {
     context.fillText(`${trait.label} ${value}`, 140, y);
     roundRect(context, 292, y - 23, 590, 20, 10, "rgba(255, 242, 207, .22)");
     roundRect(context, 292, y - 23, 590 * value / 100, 20, 10, trait.color);
-    y += 29;
+    y += 34;
   });
 
-  const shareUrl = `${window.location.origin}${window.location.pathname}`;
-  context.textAlign = "left";
-  context.fillStyle = "#765536";
-  context.font = "800 24px 'Noto Serif SC', serif";
-  context.fillText(`测试入口：${shareUrl}`, 104, height - 122);
+  context.strokeStyle = "rgba(137, 86, 39, .28)";
+  context.lineWidth = 2;
+  context.beginPath();
+  context.moveTo(104, 1605);
+  context.lineTo(976, 1605);
+  context.stroke();
+
   if (brandLogo) {
-    context.drawImage(brandLogo, width - 204, height - 178, 112, 112);
+    context.drawImage(brandLogo, 104, 1630, 108, 108);
+  }
+  context.textAlign = "left";
+  context.fillStyle = "#8a241f";
+  context.font = "900 32px 'Noto Serif SC', serif";
+  context.fillText("微信扫码测试", 240, 1668);
+  context.fillStyle = "#4b321f";
+  context.font = "700 23px 'Noto Serif SC', serif";
+  context.fillText("进入测试，生成你的航海人格报告", 240, 1710);
+  context.fillStyle = "#765536";
+  context.font = "700 20px 'Noto Serif SC', serif";
+  wrapTextLimit(context, shareUrl.replace(/^https?:\/\//, ""), 240, 1752, 450, 30, 2);
+
+  if (qrImage) {
+    roundRect(context, 748, 1608, 214, 214, 20, "#ffffff");
+    context.save();
+    context.imageSmoothingEnabled = false;
+    context.drawImage(qrImage, 760, 1620, 190, 190);
+    context.restore();
+    context.textAlign = "center";
+    context.fillStyle = "#4b321f";
+    context.font = "800 20px 'Noto Serif SC', serif";
+    context.fillText("微信扫一扫", 855, 1842);
   }
 
   return canvas.toDataURL("image/png");
+}
+
+function createQrDataUrl(text) {
+  if (typeof qrcode !== "function") {
+    return "";
+  }
+
+  const code = qrcode(0, "M");
+  code.addData(text);
+  code.make();
+  return code.createDataURL(8, 2);
 }
 
 function loadImage(src) {
@@ -1066,8 +1104,10 @@ function drawReportCard(context, x, y, width, height, title, text, accent) {
   context.textAlign = "left";
   context.fillText(title, x + 28, y + 52);
   context.fillStyle = "#4b321f";
-  context.font = "700 25px 'Noto Serif SC', serif";
-  wrapTextLimit(context, text, x + 28, y + 96, width - 56, 38, Math.floor((height - 96) / 38));
+  const fontSize = String(text).length > 54 ? 22 : 24;
+  const lineHeight = fontSize + 12;
+  context.font = `700 ${fontSize}px 'Noto Serif SC', serif`;
+  wrapTextLimit(context, text, x + 28, y + 96, width - 56, lineHeight, Math.floor((height - 96) / lineHeight));
 }
 
 function drawCoverImage(context, image, x, y, width, height) {
@@ -1090,56 +1130,72 @@ function drawCoverImage(context, image, x, y, width, height) {
 }
 
 function wrapText(context, text, x, y, maxWidth, lineHeight) {
-  const chars = String(text).split("");
-  let line = "";
-  chars.forEach((char) => {
-    const testLine = line + char;
-    if (context.measureText(testLine).width > maxWidth && line) {
-      context.fillText(line, x, y);
-      line = char;
-      y += lineHeight;
-    } else {
-      line = testLine;
-    }
-  });
-  if (line) {
+  const lines = splitTextLines(context, text, maxWidth);
+  lines.forEach((line) => {
     context.fillText(line, x, y);
-  }
+    y += lineHeight;
+  });
   return y;
 }
 
 function wrapTextLimit(context, text, x, y, maxWidth, lineHeight, maxLines) {
-  const chars = String(text).split("");
-  let line = "";
-  let lines = 0;
-
-  for (let index = 0; index < chars.length; index += 1) {
-    const testLine = line + chars[index];
-    if (context.measureText(testLine).width > maxWidth && line) {
-      lines += 1;
-      if (lines >= maxLines) {
-        context.fillText(ellipsisToFit(context, line, maxWidth), x, y);
-        return y;
-      }
-      context.fillText(line, x, y);
-      line = chars[index];
-      y += lineHeight;
-    } else {
-      line = testLine;
-    }
+  const lines = splitTextLines(context, text, maxWidth);
+  const visibleLines = lines.slice(0, maxLines);
+  if (lines.length > maxLines) {
+    visibleLines[maxLines - 1] = ellipsisToFit(context, visibleLines[maxLines - 1], maxWidth);
   }
 
-  if (line && lines < maxLines) {
+  visibleLines.forEach((line) => {
     context.fillText(line, x, y);
-  }
+    y += lineHeight;
+  });
 
   return y;
 }
 
+function splitTextLines(context, text, maxWidth) {
+  const closingPunctuation = new Set("，。！？；：、）》】〕〉”’…".split(""));
+  const openingPunctuation = new Set("（《【〔〈“‘".split(""));
+  const chars = Array.from(String(text));
+  const lines = [];
+  let line = "";
+
+  chars.forEach((char) => {
+    const testLine = line + char;
+    if (!line || context.measureText(testLine).width <= maxWidth) {
+      line = testLine;
+      return;
+    }
+
+    if (closingPunctuation.has(char)) {
+      lines.push(line + char);
+      line = "";
+      return;
+    }
+
+    let nextLine = char;
+    while (line && openingPunctuation.has(line.at(-1))) {
+      nextLine = line.at(-1) + nextLine;
+      line = line.slice(0, -1);
+    }
+    if (line) {
+      lines.push(line);
+    }
+    line = nextLine;
+  });
+
+  if (line) {
+    lines.push(line);
+  }
+  return lines;
+}
+
 function ellipsisToFit(context, text, maxWidth) {
-  let value = `${text}…`;
-  while (value.length > 1 && context.measureText(value).width > maxWidth) {
-    value = `${value.slice(0, -2)}…`;
+  let base = String(text).trimEnd();
+  let value = `${base}…`;
+  while (base.length > 1 && context.measureText(value).width > maxWidth) {
+    base = base.slice(0, -1).trimEnd();
+    value = `${base}…`;
   }
   return value;
 }
